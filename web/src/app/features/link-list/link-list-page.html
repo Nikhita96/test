@@ -1,0 +1,143 @@
+<div class="page-head">
+  <div>
+    <h1>Link directory</h1>
+    <p class="page-head__sub">
+      Short, memorable shortcuts your team can share. Visit
+      <code>go/&lt;slug&gt;</code> to be redirected.
+    </p>
+  </div>
+</div>
+
+<section class="controls" aria-label="Filter links">
+  <div class="controls__search">
+    <label class="visually-hidden" for="search">Search links</label>
+    <input
+      id="search"
+      type="search"
+      autocomplete="off"
+      placeholder="Search by slug, description, URL, or owner…"
+      [formControl]="search"
+    />
+  </div>
+
+  <div class="controls__sort" role="group" aria-label="Sort links">
+    @for (option of [
+      { value: 'recent', label: 'Recent' },
+      { value: 'popular', label: 'Popular' },
+      { value: 'slug', label: 'A–Z' }
+    ]; track option.value) {
+      <button
+        type="button"
+        class="chip"
+        [class.chip--active]="sort() === option.value"
+        [attr.aria-pressed]="sort() === option.value"
+        (click)="setSort($any(option.value))"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+</section>
+
+<p class="result-count" aria-live="polite">
+  @if (state() === 'idle') {
+    {{ resultSummary() }}
+  }
+</p>
+
+@if (state() === 'error') {
+  <div class="panel panel--error" role="alert">
+    <h2>Couldn’t load the directory</h2>
+    <p>{{ errorMessage() }}</p>
+    <button type="button" class="button" (click)="load()">Try again</button>
+  </div>
+} @else if (state() === 'loading' && items().length === 0) {
+  <ul class="link-list" aria-hidden="true">
+    @for (placeholder of [1, 2, 3]; track placeholder) {
+      <li class="link-card link-card--skeleton"><span></span><span></span></li>
+    }
+  </ul>
+  <p class="visually-hidden" role="status">Loading links…</p>
+} @else if (items().length === 0) {
+  <div class="panel panel--empty">
+    @if (isFiltered()) {
+      <h2>No links match that search</h2>
+      <p>Try a different term, or create the shortcut yourself.</p>
+    } @else {
+      <h2>No links yet</h2>
+      <p>The first shortcut is usually the handbook. Start there.</p>
+    }
+    <a class="button button--primary" routerLink="/new">Create a link</a>
+  </div>
+} @else {
+  <ul class="link-list">
+    @for (link of items(); track link.id) {
+      <li class="link-card">
+        <div class="link-card__main">
+          <a class="link-card__slug" [href]="shortUrl(link)" target="_blank" rel="noopener">
+            <span class="link-card__prefix">go/</span>{{ link.slug }}
+          </a>
+
+          @if (link.description) {
+            <p class="link-card__description">{{ link.description }}</p>
+          }
+
+          <a class="link-card__target" [href]="link.url" target="_blank" rel="noopener noreferrer">
+            {{ link.url }}
+          </a>
+
+          <p class="link-card__meta">
+            <span>{{ link.owner }}</span>
+            <span aria-hidden="true">·</span>
+            <span>{{ link.hits }} {{ link.hits === 1 ? 'visit' : 'visits' }}</span>
+            <span aria-hidden="true">·</span>
+            <span [title]="link.createdAt | date: 'medium'">
+              created {{ link.createdAt | relativeTime }}
+            </span>
+          </p>
+        </div>
+
+        <div class="link-card__actions">
+          <button
+            type="button"
+            class="button button--ghost"
+            (click)="copy(link)"
+            [attr.aria-label]="'Copy short URL for go/' + link.slug"
+          >
+            {{ copiedSlug() === link.slug ? 'Copied' : 'Copy' }}
+          </button>
+          <a
+            class="button button--ghost"
+            [routerLink]="['/links', link.slug, 'edit']"
+            [attr.aria-label]="'Edit go/' + link.slug"
+          >
+            Edit
+          </a>
+          <button
+            type="button"
+            class="button button--ghost button--danger"
+            (click)="confirmDelete(link.slug)"
+            [attr.aria-label]="'Delete go/' + link.slug"
+          >
+            Delete
+          </button>
+        </div>
+
+        @if (pendingDelete() === link.slug) {
+          <div class="confirm" role="alertdialog" aria-label="Confirm deletion">
+            <p>
+              Delete <strong>go/{{ link.slug }}</strong>? Anyone who has shared this
+              shortcut will get a dead link.
+            </p>
+            <div class="confirm__actions">
+              <button type="button" class="button" (click)="cancelDelete()">Cancel</button>
+              <button type="button" class="button button--primary" (click)="delete(link)">
+                Delete link
+              </button>
+            </div>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}

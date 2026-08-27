@@ -1,0 +1,170 @@
+/* Design tokens. Light and dark are defined together so the app follows the
+   OS preference without a toggle to maintain. */
+:root {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+
+  --surface: #f7f8fa;
+  --surface-raised: #ffffff;
+  --surface-sunken: #eef0f4;
+  --border: #dfe3ea;
+  --border-strong: #c3cad6;
+  --text: #16181d;
+  --text-muted: #575e6b;
+  --text-subtle: #7b828f;
+  --accent: #2f5bd7;
+  --accent-hover: #2749ad;
+  --accent-soft: #e8eefc;
+  --accent-contrast: #ffffff;
+  --danger: #c0392f;
+  --danger-soft: #fdecea;
+  --success: #1f7a4d;
+
+  --shadow-sm: 0 1px 2px rgb(16 18 25 / 6%);
+  --shadow-lg: 0 8px 28px rgb(16 18 25 / 12%);
+  --radius: 0.6rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #101216;
+    --surface-raised: #181b21;
+    --surface-sunken: #22262e;
+    --border: #2b303a;
+    --border-strong: #3d4450;
+    --text: #eef0f4;
+    --text-muted: #a7aebb;
+    --text-subtle: #838b98;
+    --accent: #7ea2ff;
+    --accent-hover: #9ab6ff;
+    --accent-soft: #1e2740;
+    --accent-contrast: #0d1017;
+    --danger: #ff8a7d;
+    --danger-soft: #33201e;
+    --success: #6ed99f;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+    --shadow-lg: 0 8px 28px rgb(0 0 0 / 50%);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0;
+}
+
+.shell {
+  width: min(64rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+/* Visible focus everywhere — keyboard users are first-class here. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0.3rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  background: var(--surface-raised);
+  color: var(--text);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.4rem;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 0.75rem;
+}
+
+/* Shared control styles, kept global so both pages agree on how a button looks. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.button:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.button--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.button--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+.button--danger:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  width: 100%;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-subtle);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

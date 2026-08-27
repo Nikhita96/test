@@ -1,0 +1,31 @@
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="shell site-header__inner">
+    <a class="brand" routerLink="/" aria-label="Go Links home">
+      <span class="brand__mark" aria-hidden="true">go/</span>
+      <span class="brand__name">Links</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+        Directory
+      </a>
+      <a routerLink="/new" routerLinkActive="is-active" class="button button--primary">
+        New link
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="shell" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="shell">
+    <p>Internal shortcut service — demo data, in-memory storage.</p>
+  </div>
+</footer>
+
+<app-toast-host />

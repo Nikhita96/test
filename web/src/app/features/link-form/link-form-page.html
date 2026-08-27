@@ -1,0 +1,123 @@
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a routerLink="/">Directory</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ isEditing() ? 'Edit link' : 'New link' }}</span>
+</nav>
+
+<h1>{{ isEditing() ? 'Edit go/' + editingSlug() : 'Create a go link' }}</h1>
+
+@if (arrivedFromMiss()) {
+  <div class="notice" role="status">
+    That shortcut doesn’t exist yet. Fill in a destination and it will work for
+    everyone from now on.
+  </div>
+}
+
+@if (formError()) {
+  <div class="notice notice--error" role="alert">
+    <p>{{ formError() }}</p>
+    @if (requestId()) {
+      <p class="notice__meta">Reference: <code>{{ requestId() }}</code></p>
+    }
+  </div>
+}
+
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="field">
+    <label for="slug">Shortcut</label>
+    <div class="field__prefixed">
+      <span class="field__prefix" aria-hidden="true">go/</span>
+      <input
+        id="slug"
+        formControlName="slug"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="design-system"
+        [attr.aria-invalid]="hasError('slug')"
+        aria-describedby="slug-help slug-error"
+      />
+    </div>
+    <p class="field__help" id="slug-help">
+      @if (isEditing()) {
+        Shortcuts can’t be renamed — people have already shared this one. Delete
+        and recreate if you truly need a different name.
+      } @else if (slugPreview()) {
+        People will visit <code>go/{{ slugPreview() }}</code>
+      } @else {
+        Lowercase letters, numbers, and <code>-</code> <code>_</code> <code>/</code>. Use
+        <code>/</code> to namespace, e.g. <code>runbooks/checkout</code>.
+      }
+    </p>
+    <p class="field__error" id="slug-error">
+      @for (message of messagesFor('slug'); track message) {
+        <span>{{ message }}</span>
+      }
+    </p>
+  </div>
+
+  <div class="field">
+    <label for="url">Destination URL</label>
+    <input
+      id="url"
+      formControlName="url"
+      type="url"
+      inputmode="url"
+      placeholder="https://example.com/design-system"
+      [attr.aria-invalid]="hasError('url')"
+      aria-describedby="url-help url-error"
+    />
+    <p class="field__help" id="url-help">Where the shortcut sends people. http or https only.</p>
+    <p class="field__error" id="url-error">
+      @for (message of messagesFor('url'); track message) {
+        <span>{{ message }}</span>
+      }
+    </p>
+  </div>
+
+  <div class="field">
+    <label for="description">Description <span class="field__optional">optional</span></label>
+    <textarea
+      id="description"
+      formControlName="description"
+      rows="2"
+      maxlength="280"
+      placeholder="Component library, tokens, and usage guidelines."
+      [attr.aria-invalid]="hasError('description')"
+      aria-describedby="description-help description-error"
+    ></textarea>
+    <p class="field__help" id="description-help">
+      Helps people find this link when they search the directory.
+    </p>
+    <p class="field__error" id="description-error">
+      @for (message of messagesFor('description'); track message) {
+        <span>{{ message }}</span>
+      }
+    </p>
+  </div>
+
+  <div class="field">
+    <label for="owner">Owner</label>
+    <input
+      id="owner"
+      formControlName="owner"
+      autocomplete="off"
+      [attr.aria-invalid]="hasError('owner')"
+      aria-describedby="owner-help owner-error"
+    />
+    <p class="field__help" id="owner-help">
+      Who to ask when this link stops working.
+    </p>
+    <p class="field__error" id="owner-error">
+      @for (message of messagesFor('owner'); track message) {
+        <span>{{ message }}</span>
+      }
+    </p>
+  </div>
+
+  <div class="form__actions">
+    <a class="button" routerLink="/">Cancel</a>
+    <button type="submit" class="button button--primary" [disabled]="submitting()">
+      {{ submitting() ? 'Saving…' : isEditing() ? 'Save changes' : 'Create link' }}
+    </button>
+  </div>
+</form>
